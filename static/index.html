@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="UTF-8" />
+        <title>Sintese Studio - Prospector</title>
+        <style>
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+            body {
+                font-family: "Segoe UI", sans-serif;
+                background: #0f0f0f;
+                color: #eee;
+                min-height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 40px 20px;
+            }
+            .card {
+                background: #161616;
+                border: 1px solid #2a2a2a;
+                border-radius: 12px;
+                padding: 36px;
+                width: 100%;
+                max-width: 680px;
+            }
+            .logo {
+                font-size: 12px;
+                color: #555;
+                letter-spacing: 3px;
+                margin-bottom: 8px;
+            }
+            h1 {
+                font-size: 26px;
+                color: #fff;
+                margin-bottom: 4px;
+            }
+            .sub {
+                color: #555;
+                font-size: 14px;
+                margin-bottom: 32px;
+            }
+            .divider {
+                border: none;
+                border-top: 1px solid #222;
+                margin: 24px 0;
+            }
+            .lbl {
+                display: block;
+                font-size: 12px;
+                color: #777;
+                letter-spacing: 1px;
+                margin-bottom: 8px;
+                text-transform: uppercase;
+            }
+            input[type="text"] {
+                width: 100%;
+                background: #1c1c1c;
+                border: 1px solid #2a2a2a;
+                border-radius: 8px;
+                color: #fff;
+                padding: 11px 14px;
+                font-size: 15px;
+                margin-bottom: 28px;
+                outline: none;
+            }
+            .actions-row {
+                display: flex;
+                gap: 8px;
+                margin-bottom: 12px;
+            }
+            .btn-small {
+                background: none;
+                border: 1px solid #2a2a2a;
+                border-radius: 6px;
+                color: #666;
+                padding: 5px 12px;
+                font-size: 12px;
+                cursor: pointer;
+            }
+            .btn-small:hover {
+                border-color: #444;
+                color: #ccc;
+            }
+            .nichos-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 7px;
+                margin-bottom: 28px;
+            }
+            .nicho-btn {
+                background: #1c1c1c;
+                border: 1px solid #2a2a2a;
+                border-radius: 6px;
+                color: #777;
+                padding: 9px 10px;
+                font-size: 13px;
+                cursor: pointer;
+                text-align: center;
+                user-select: none;
+            }
+            .nicho-btn:hover {
+                border-color: #3a3a3a;
+                color: #ccc;
+            }
+            .nicho-btn.ativo {
+                background: #0d1f0d;
+                border-color: #25d366;
+                color: #25d366;
+            }
+            .limite-row {
+                display: flex;
+                align-items: center;
+                gap: 14px;
+                margin-bottom: 32px;
+            }
+            .limite-lbl {
+                font-size: 12px;
+                color: #777;
+                white-space: nowrap;
+            }
+            input[type="range"] {
+                flex: 1;
+                accent-color: #25d366;
+                cursor: pointer;
+            }
+            .limite-val {
+                min-width: 36px;
+                text-align: center;
+                background: #1c1c1c;
+                border: 1px solid #2a2a2a;
+                border-radius: 5px;
+                padding: 4px 8px;
+                font-size: 13px;
+                color: #25d366;
+            }
+            .btn-run {
+                width: 100%;
+                background: #25d366;
+                color: #000;
+                border: none;
+                border-radius: 8px;
+                padding: 14px;
+                font-size: 16px;
+                font-weight: 700;
+                cursor: pointer;
+            }
+            .btn-run:hover {
+                opacity: 0.88;
+            }
+            .btn-run:disabled {
+                opacity: 0.35;
+                cursor: not-allowed;
+            }
+            .status {
+                margin-top: 16px;
+                padding: 13px 16px;
+                background: #1c1c1c;
+                border: 1px solid #2a2a2a;
+                border-radius: 8px;
+                font-size: 13px;
+                color: #888;
+                display: none;
+                align-items: center;
+                gap: 10px;
+            }
+            .status.visivel {
+                display: flex;
+            }
+            .spinner {
+                width: 14px;
+                height: 14px;
+                border: 2px solid #333;
+                border-top-color: #25d366;
+                border-radius: 50%;
+                animation: spin 0.75s linear infinite;
+                flex-shrink: 0;
+            }
+            @keyframes spin {
+                to {
+                    transform: rotate(360deg);
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="card">
+            <div class="logo">SINTESE STUDIO</div>
+            <h1>Prospector</h1>
+            <p class="sub">Varredura automatica de leads no Google Maps</p>
+
+            <div class="lbl">Regiao de busca</div>
+            <input
+                type="text"
+                id="regiao"
+                placeholder="Ex: Venda Nova, Belo Horizonte, MG"
+                value="Venda Nova, Belo Horizonte, MG"
+            />
+
+            <div class="lbl">Nichos</div>
+            <div class="actions-row">
+                <button class="btn-small" onclick="selecionarTodos()">
+                    Selecionar todos
+                </button>
+                <button class="btn-small" onclick="limparTodos()">
+                    Limpar
+                </button>
+            </div>
+            <div class="nichos-grid" id="nichos"></div>
+
+            <hr class="divider" />
+
+            <div class="limite-row">
+                <div class="limite-lbl">Resultados por nicho</div>
+                <input
+                    type="range"
+                    id="limite"
+                    min="5"
+                    max="50"
+                    value="20"
+                    oninput="
+                        document.getElementById('limiteVal').textContent =
+                            this.value
+                    "
+                />
+                <span class="limite-val" id="limiteVal">20</span>
+            </div>
+
+            <button class="btn-run" id="btnRun" onclick="rodar()">
+                Iniciar varredura
+            </button>
+
+            <div class="status" id="status">
+                <div class="spinner"></div>
+                <span id="statusText">Iniciando scraping...</span>
+            </div>
+        </div>
+
+        <script>
+            const NICHOS = [
+                "salao de beleza",
+                "barbearia",
+                "mecanica",
+                "dentista",
+                "clinica",
+                "restaurante",
+                "pet shop",
+                "academia",
+                "advocacia",
+                "contabilidade",
+                "psicologo",
+                "fisioterapia",
+                "escola de idiomas",
+                "grafica",
+                "imobiliaria",
+                "farmacia",
+                "padaria",
+                "supermercado",
+                "otica",
+                "escola",
+                "creche",
+                "construtora",
+                "eletrica",
+                "encanamento",
+                "ar condicionado",
+                "dedetizacao",
+                "seguranca eletronica",
+            ];
+            const selecionados = new Set();
+            function renderNichos() {
+                const grid = document.getElementById("nichos");
+                grid.innerHTML = "";
+                NICHOS.forEach((n) => {
+                    const btn = document.createElement("button");
+                    btn.className =
+                        "nicho-btn" + (selecionados.has(n) ? " ativo" : "");
+                    btn.textContent = n;
+                    btn.onclick = () => {
+                        if (selecionados.has(n)) selecionados.delete(n);
+                        else selecionados.add(n);
+                        renderNichos();
+                    };
+                    grid.appendChild(btn);
+                });
+            }
+            function selecionarTodos() {
+                NICHOS.forEach((n) => selecionados.add(n));
+                renderNichos();
+            }
+            function limparTodos() {
+                selecionados.clear();
+                renderNichos();
+            }
+            async function rodar() {
+                const regiao = document.getElementById("regiao").value.trim();
+                const limite = parseInt(
+                    document.getElementById("limite").value,
+                );
+                if (!regiao) {
+                    alert("Preencha a regiao.");
+                    return;
+                }
+                if (selecionados.size === 0) {
+                    alert("Selecione ao menos um nicho.");
+                    return;
+                }
+                const btn = document.getElementById("btnRun");
+                const status = document.getElementById("status");
+                const statusText = document.getElementById("statusText");
+                btn.disabled = true;
+                btn.textContent = "Varrendo...";
+                status.classList.add("visivel");
+                statusText.textContent =
+                    "Buscando " +
+                    selecionados.size +
+                    ' nicho(s) em "' +
+                    regiao +
+                    '"...';
+                try {
+                    const res = await fetch("/scrape", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            regiao,
+                            categorias: Array.from(selecionados),
+                            limite,
+                        }),
+                    });
+                    const html = await res.text();
+                    document.open();
+                    document.write(html);
+                    document.close();
+                } catch (e) {
+                    statusText.textContent =
+                        "Erro ao conectar. Verifique se o main.py esta rodando.";
+                    btn.disabled = false;
+                    btn.textContent = "Iniciar varredura";
+                }
+            }
+            renderNichos();
+        </script>
+    </body>
+</html>
